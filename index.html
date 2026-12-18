@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#091912"><meta name="description" content="AURON — часовая коллекция «Север». 12 моделей в 3D, подбор по размеру запястья и бутик в Санкт-Петербурге.">
-<title>AURON — Север · Лесная серия</title>
+<meta name="auron-build" content="watch-focus-4"><title>AURON — Север · Лесная серия</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Crect width='52' height='52' rx='10' fill='%230e2c22'/%3E%3Cpath d='M4 35 19 19 31 32 M14 37 31 15 49 35' fill='none' stroke='%23f8efd9' stroke-width='2.5'/%3E%3C/svg%3E">
 <style>
 /*
@@ -113,7 +113,7 @@ button,a,summary,select{cursor:pointer;touch-action:manipulation}
 button,a{transition:color .25s,background-color .27s,border-color .27s,opacity .28s}
 button{border:0;background:none;padding:0;line-height:1.28}
 button:disabled{opacity:.41;cursor:default}
-button:focus-visible,a:focus-visible,summary:focus-visible,.stage:focus-visible{outline:2px solid #cb9550;outline-offset:3px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #cb9550;outline-offset:3px}
 a{text-decoration:none}img,svg,i{display:block}svg{width:22px;height:22px;flex-shrink:0}i{font-style:normal}button svg,a svg{transition:transform .35s var(--quick),fill .3s}img{max-width:100%}button *,a *{pointer-events:none}
 [hidden]{display:none!important}
 h1,h2,h3,p,figure,dl,dd,ul{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.02}
@@ -158,7 +158,7 @@ h2{font-size:clamp(54px,5.6vw,112px);letter-spacing:-.05em}
 .dial-guide{height:min(97%,49vw);border-radius:50%;pointer-events:none;z-index:0;opacity:.46;-webkit-mask-image:linear-gradient(90deg,transparent 11%,#0007 32%,#000 85%);mask-image:linear-gradient(90deg,transparent 11%,#0007 32%,#000 85%);border:1px solid #f6f7df47}
 .dial-guide:after{content:'';position:absolute;top:1.45%;right:1.45%;bottom:1.45%;left:1.45%;inset:1.45%;border-radius:inherit;background:repeating-conic-gradient(#fff9 0deg .18deg,transparent .21deg 3deg);-webkit-mask-image:radial-gradient(closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask-image:radial-gradient(closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}
 .dial-guide:before{content:'';position:absolute;top:-1px;right:-1px;bottom:-1px;left:-1px;inset:-1px;border-radius:inherit;background:repeating-conic-gradient(#fffee5bd 0deg .24deg,transparent .28deg 30deg);-webkit-mask-image:radial-gradient(closest-side,transparent calc(100% - 20px),#000 calc(100% - 19px));mask-image:radial-gradient(closest-side,transparent calc(100% - 20px),#000 calc(100% - 19px))}
-.stage{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;outline-offset:-20px}
+.stage{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;outline:none;-webkit-tap-highlight-color:transparent}
 .hero-watch{width:auto;touch-action:none}
 .stage:active{cursor:grabbing}
 .stage canvas,.stage img{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
@@ -512,7 +512,9 @@ body:before{content:'';position:absolute;top:auto;right:0;bottom:0;left:0;inset:
 .hero-watch{pointer-events:auto}
 .hero-watch .object{filter:drop-shadow(3px 22px 18px #01160f54)}
 .stage canvas{transform-origin:50% 50%}
-.stage:focus:not(:focus-visible){outline:0}.hero-watch.stage:focus{outline:none!important;-webkit-tap-highlight-color:transparent}.exhibit:has(.hero-watch:focus-visible) .dial-guide{border-color:#f0d7a6aa}
+.stage,.stage:focus,.stage:active,.stage .object,.stage canvas,.stage img{outline:none!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
+.stage:focus-visible::after{content:"";position:absolute;inset:5%;border-radius:50%;border:1px dashed #f0d7a6aa;pointer-events:none}
+.stage:active::after{visibility:hidden}
 .collection{padding-top:clamp(65px,7vw,138px);padding-bottom:clamp(60px,7.5vw,154px)}
 .collection-title sup{font-family:Manrope,sans-serif}
 .sortbox{gap:12px}
@@ -1804,7 +1806,8 @@ function viewport(){
  function down(e){
   if(e.button!==0||pointers.size>=2)return;
   if(!pointers.size)stop()
-  el.focus({preventScroll:true});
+  if(e.cancelable)e.preventDefault();
+  if(document.activeElement===el)el.blur();
   if(e.isTrusted)el.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});rebase()
  }
